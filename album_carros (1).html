@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Álbum Carros do Mundo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c99a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--gold:linear-gradient(135deg,#8a6512 0%,#f7d774 30%,#fff6cf 45%,#c99a2e 60%,#fbe38a 80%,#7a5a10 100%);--chrome:linear-gradient(135deg,#6b7078,#e8ecf2 35%,#9aa1ab 55%,#f5f7fa 75%,#5d636c);--bg:#0d0f14;--card:#171a22;--line:#2a2f3b;--text:#eef1f6;--muted:#8d95a5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);display:flex;justify-content:center}
+.app{width:100%;max-width:440px;min-height:100%;display:flex;flex-direction:column}
+.gold{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;color:#1a1400;background:var(--gold);font-weight:700}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+/* CAPA */
+.cover{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,#23283a,#0d0f14 70%)}
+.cover::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 28px,rgba(255,255,255,.025) 28px 29px)}
+.car-icon{font-size:64px;filter:drop-shadow(0 6px 18px rgba(247,215,116,.35));margin-bottom:18px}
+.cover h1{font-size:44px;line-height:1;font-weight:900;letter-spacing:-1px}
+.cover .sub{margin-top:10px;font-size:14px;letter-spacing:6px;text-transform:uppercase;color:var(--muted)}
+.cover .year{margin-top:28px;font-size:18px;font-weight:800;letter-spacing:4px}
+.cover .btn{margin-top:40px;width:100%;max-width:260px;padding:16px}
+/* TOPO */
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:#0f1218;position:sticky;top:0;z-index:5}
+.top .title{font-weight:800;font-size:15px}
+.pageno{font-size:26px;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.progress{padding:12px 16px 0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+/* ALBUM */
+.album{padding:14px 16px;flex:1}
+.page{background:linear-gradient(160deg,#1b1f2a,#12151c);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{aspect-ratio:3/4;border-radius:12px;border:2px dashed #3a4153;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5a6274;font-size:12px;text-align:center;padding:6px;background:#141820;cursor:pointer;position:relative;overflow:hidden}
+.slot.filled{border:1px solid #c99a2e;background:linear-gradient(160deg,#2b2412,#15130c);color:var(--text);justify-content:space-between;padding:8px}
+.slot .sym{font-size:30px}
+.slot .nm{font-size:11px;font-weight:700;line-height:1.2}
+.slot .yr{font-size:11px;color:#f7d774;font-weight:800}
+.slot .stamp{position:absolute;top:6px;right:6px;font-size:9px;background:var(--chrome);color:#111;border-radius:6px;padding:2px 5px;font-weight:800}
+.nav{display:flex;gap:10px;padding:14px 16px 6px}
+.nav button{flex:1}
+.add-page{width:calc(100% - 32px);margin:0 16px 16px}
+/* SUMÁRIO */
+.summary{padding:16px}
+.summary h2{font-size:20px;margin-bottom:4px}
+.summary p.note{font-size:12px;color:var(--muted);margin-bottom:14px}
+.brands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.brand{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center;font-size:12px;font-weight:700;color:var(--text)}
+.brand .badge{width:44px;height:44px;margin:0 auto 8px;border-radius:50%;background:var(--chrome);color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.brand small{display:block;color:var(--muted);font-weight:500;margin-top:4px;font-size:10px}
+/* FICHA */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet-bg.open{display:flex}
+.sheet{width:100%;max-width:440px;max-height:88%;overflow:auto;background:#141821;border-radius:22px 22px 0 0;padding:20px;border-top:2px solid #c99a2e;padding-bottom:calc(20px + env(safe-area-inset-bottom,0))}
+.sheet h3{font-size:22px;font-weight:900}
+.sheet .yr{font-size:14px;font-weight:800;margin-top:2px}
+.warn{margin:12px 0;font-size:12px;color:#e6c35c;background:rgba(247,215,116,.08);border:1px solid rgba(247,215,116,.3);border-radius:10px;padding:10px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+dl div{background:var(--card);border-radius:10px;padding:10px}
+dt{font-size:11px;color:var(--muted)}
+dd{font-size:14px;font-weight:700;margin-top:2px}
+dd em{font-style:normal;font-size:10px;color:#e6c35c;font-weight:600;display:block}
+.close{margin-top:16px;width:100%}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--chrome);color:#111;padding:10px 16px;border-radius:12px;font-weight:700;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Dados de EXEMPLO. Todos os campos técnicos são provisórios e devem ser verificados
+// com uma base de dados confiável antes de uso real.
+const CARS=[
+ {name:"Fusca",brand:"Volkswagen",country:"Alemanha",year:1974,hp:"~50 cv",engine:"1.6 boxer 4 cilindros",wheels:"Aro 15\"",value:"a verificar",history:"Projeto popular alemão, produzido em larga escala por décadas.",sym:"🚙"},
+ {name:"Mustang",brand:"Ford",country:"EUA",year:1965,hp:"a verificar",engine:"V8",wheels:"a verificar",value:"a verificar",history:"Pioneiro do segmento muscle car.",sym:"🐎"},
+ {name:"Gol",brand:"Volkswagen",country:"Brasil",year:1980,hp:"a verificar",engine:"a verificar",wheels:"a verificar",value:"a verificar",history:"Modelo brasileiro de grande sucesso popular.",sym:"🚗"},
+ {name:"Corvette",brand:"Chevrolet",country:"EUA",year:1953,hp:"a verificar",engine:"a verificar",wheels:"a verificar",value:"a verificar",history:"Esportivo americano de longa linhagem.",sym:"🏎️"},
+ {name:"Civic",brand:"Honda",country:"Japão",year:1972,hp:"a verificar",engine:"a verificar",wheels:"a verificar",value:"a verificar",history:"Compacto japonês de grande alcance global.",sym:"🚘"},
+ {name:"Fiat 147",brand:"Fiat",country:"Itália/Brasil",year:1976,hp:"a verificar",engine:"a verificar",wheels:"a verificar",value:"a verificar",history:"Compacto que marcou a produção brasileira.",sym:"🚕"},
+ {name:"911",brand:"Porsche",country:"Alemanha",year:1964,hp:"a verificar",engine:"a verificar",wheels:"a verificar",value:"a verificar",history:"Esportivo icônico com motor traseiro.",sym:"🏁"},
+ {name:"Golf",brand:"Volkswagen",country:"Alemanha",year:1974,hp:"a verificar",engine:"a verificar",wheels:"a verificar",value:"a verificar",history:"Hatch compacto de referência na Europa.",sym:"🚙"},
+ {name:"Camaro",brand:"Chevrolet",country:"EUA",year:1967,hp:"a verificar",engine:"a verificar",wheels:"a verificar",value:"a verificar",history:"Muscle car rival do Mustang.",sym:"🐆"}
+];
+const BRANDS=[["Volkswagen","Alemanha"],["Ford","EUA"],["Chevrolet","EUA"],["Fiat","Itália"],["Honda","Japão"],["Toyota","Japão"],["Porsche","Alemanha"],["Ferrari","Itália"],["BMW","Alemanha"],["Mercedes","Alemanha"],["Renault","França"],["Hyundai","Coreia"]];
+
+let pages=[Array(9).fill(null)];
+let pageIdx=0;
+let view="cover";
+let sheetCar=null;
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1800)}
+
+function totalCars(){return pages.reduce((a,p)=>a+p.filter(Boolean).length,0)}
+
+function render(){
+  const app=document.getElementById("app");
+  if(view==="cover"){
+    app.innerHTML=`<div class="cover">
+      <div class="car-icon">🚘</div>
+      <h1 class="gold">ÁLBUM<br>CARROS DO MUNDO</h1>
+      <div class="sub chrome" style="font-weight:800">Edição Colecionador</div>
+      <div class="year gold">${totalCars()} CARROS COLADOS</div>
+      <button class="btn" onclick="view='album';render()">Abrir álbum</button>
+      <button class="ghost btn" style="margin-top:12px;max-width:260px;width:100%" onclick="view='summary';render()">Sumário de marcas</button>
+    </div>`;
+    return;
+  }
+  if(view==="summary"){
+    app.innerHTML=`<div class="top"><button class="ghost" onclick="view='album';render()">← Voltar</button><div class="title">Sumário</div><span></span></div>
+    <div class="summary"><h2 class="gold">Marcas do mundo</h2>
+    <p class="note">Espaço para os logos oficiais. Logos de montadoras são marcas registradas: use somente com permissão. Aqui aparecem iniciais.</p>
+    <div class="brands">${BRANDS.map(([b,c],i)=>`<div class="brand" onclick="toast('Página de ${esc(b)} em breve')"><div class="badge">${esc(b.slice(0,2).toUpperCase())}</div>${esc(b)}<small>${esc(c)}</small></div>`).join("")}</div></div>`;
+    return;
+  }
+  const p=pages[pageIdx];
+  const filled=p.filter(Boolean).length;
+  const slots=p.map((c,i)=>{
+    if(!c) return `<div class="slot" onclick="snap(${i})"><div class="sym" style="opacity:.4">📷</div>Toque para fotografar</div>`;
+    return `<div class="slot filled" onclick="openSheet(${pageIdx},${i})"><span class="stamp">COLADO</span><div class="sym">${c.sym}</div><div><div class="nm">${esc(c.name)}</div><div class="yr">${c.year}</div></div></div>`;
+  }).join("");
+  app.innerHTML=`<div class="top"><div class="title">${esc("Álbum")}</div><div class="pageno gold">${pageIdx+1}</div></div>
+  <div class="progress"><span>Página ${pageIdx+1} de ${pages.length}</span><span>${filled}/9 nesta página</span></div>
+  <div class="album"><div class="page"><div class="grid">${slots}</div></div></div>
+  <div class="nav"><button class="ghost" ${pageIdx===0?"disabled":""} onclick="pageIdx--;render()">← Anterior</button>
+  <button class="ghost" onclick="view='summary';render()">Sumário</button>
+  <button ${pageIdx===pages.length-1?"":"disabled"} onclick="pageIdx++;render()">Próxima →</button></div>
+  <button class="add-page" onclick="pages.push(Array(9).fill(null));pageIdx=pages.length-1;render();toast('Nova página criada')">+ Adicionar página (ilimitadas)</button>`;
+}
+
+// Simula a câmera: no app real, aqui entra a identificação por IA e a extração de dados.
+function snap(i){
+  const p=pages[pageIdx];
+  const car=CARS[Math.floor(Math.random()*CARS.length)];
+  p[i]={...car};
+  toast("Carro identificado (exemplo): "+car.name);
+  render();
+}
+
+function openSheet(pi,si){
+  sheetCar=pages[pi][si];
+  const c=sheetCar;
+  const f=(label,val)=>`<div><dt>${label}</dt><dd>${esc(val)}${val==="a verificar"||val==="a verificar"?"<em>provisório</em>":""}</dd></div>`;
+  document.getElementById("sheet").innerHTML=`
+    <h3 class="gold">${esc(c.name)}</h3>
+    <div class="yr chrome">${esc(c.brand)} · ${c.year}</div>
+    <div class="warn">Dados de exemplo. Os campos marcados como “provisório” ainda não têm fonte verificada.</div>
+    <p style="font-size:13px;color:#b8bfcc;line-height:1.5">${esc(c.history)}</p>
+    <dl>
+      ${f("Fabricante",c.brand)}
+      ${f("Origem",c.country)}
+      ${f("Ano",String(c.year))}
+      ${f("Potência",c.hp)}
+      ${f("Motor",c.engine)}
+      ${f("Rodas e pneus",c.wheels)}
+      ${f("Valor",c.value)}
+    </dl>
+    <button class="close" onclick="closeSheet()">Fechar</button>`;
+  document.getElementById("sheetBg").classList.add("open");
+}
+function closeSheet(){document.getElementById("sheetBg").classList.remove("open")}
+
+render();
+</script>
+</body>
+</html>
