@@ -1,0 +1,10 @@
+{
+  "name": "Álbum Carros do Mundo",
+  "short_name": "Álbum Carros",
+  "start_url": "./album_carros.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#c99a2e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
